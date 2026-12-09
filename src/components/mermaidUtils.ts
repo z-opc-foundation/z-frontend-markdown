@@ -13,12 +13,12 @@ export const MERMAID_SEQUENCE_TEMPLATE =
 export const MERMAID_SEQUENCE_FENCE_TEMPLATE =
     '\n```sequenceDiagram\n  participant A as 用户\n  participant B as 系统\n  A->>B: 请求\n  B-->>A: 响应\n```\n'
 
-export function isMermaidCodeBlock(className) {
+export function isMermaidCodeBlock(className?: string | null): boolean {
     if (!className) return false
     return /\blanguage-(mermaid|sequencediagram|sequence)\b/i.test(className)
 }
 
-export function normalizeMermaidSource(source, lang) {
+export function normalizeMermaidSource(source?: string | null, lang?: string | null): string {
     const text = String(source ?? '').replace(/\r\n/g, '\n').trim()
     if (!text) return text
     const l = String(lang || '').replace(/^language-/i, '').toLowerCase()
@@ -30,7 +30,7 @@ export function normalizeMermaidSource(source, lang) {
     return text
 }
 
-export function mermaidSourceFromCode(className, text) {
+export function mermaidSourceFromCode(className?: string | null, text?: string | null): string {
     const langMatch = String(className ?? '').match(/\blanguage-([\w-]+)/i)
     return normalizeMermaidSource(text, langMatch?.[1])
 }

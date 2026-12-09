@@ -64,8 +64,33 @@ import {NoteMarkdown} from '@yuku123/z-frontend-markdown'
 | `onUploadImage` | `(file: File) => Promise<string>` | 图片上传（返回可访问地址） |
 | `placeholder` | `string` | 占位文案 |
 | `onSave` | `() => void` | Ctrl/Cmd+S 回调 |
+| `toolbar` | `string[]` | live 模式的 vditor 工具栏项（不传用包内默认） |
+| `sourceToolbar` | `MarkdownSourceTool[]` | 源码模式工具栏项（不传用包内默认） |
+| `vditorCdn` | `string` | vditor 运行时静态资源基址（默认 `/vditor`） |
+| `syncExternalValue` | `boolean` | 外部 value 变化回灌编辑器（默认 false） |
+| `theme` | `MarkdownTheme` | 视觉令牌（覆盖包内内置配色 / 尺寸） |
+| `className` / `style` | `string` / `CSSProperties` | 宿主附加类名 / 行内样式 |
 
 ref 暴露：`getTextarea()` / `getLiveRoot()`。
+
+### `theme` 视觉令牌
+
+宿主通过 `theme` 传令牌，包内转成 `--zmd-*` CSS 变量注入容器 ——
+**不需要 fork 组件源码，也不需要复制它的 CSS**。
+
+| 令牌 | 作用 |
+|---|---|
+| `fontFamily` / `fontSize` / `lineHeight` / `color` / `background` | 正文排版与配色 |
+| `borderColor` / `borderStrongColor` / `mutedColor` | 描边与次要文字 |
+| `surfaceColor` / `surfaceAltColor` / `accentColor` | 表面色与主色 |
+| `monoFontFamily` | 等宽字体 |
+| `contentPadding` / `toolbarPadding` / `sourceToolbarPadding` | 内边距 |
+| `toolbarItemColor` / `toolbarItemHoverColor` / `toolbarItemHoverBackground` | vditor 工具栏按钮配色 |
+| `codeBackground` / `codeBlockBorderColor` / `inlineCodeBackground` / `inlineCodePadding` | 代码块与行内代码 |
+| `radius` / `borderRadius` / `border` / `minHeight` | 圆角、容器描边与最小高度 |
+| `h1FontSize` / `h2FontSize` / `h3FontSize` | 标题字号 |
+
+令牌值可写 `var(--宿主自己的变量)`，与宿主设计令牌保持联动。
 
 ## 依赖
 

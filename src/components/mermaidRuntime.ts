@@ -1,11 +1,8 @@
-/**
- * Mermaid 运行时 —— 与 Vditor 一致，从 public/vditor 加载 mermaid，
- * 避免额外 npm 依赖与 unpkg 外网请求。
- */
 import {normalizeMermaidSource} from './mermaidUtils'
 
-let initPromise = null
+let initPromise: Promise<void> | null = null
 let initialized = false
+let loadedBase = ''
 
 /**
  * vditor 静态资源基址。
@@ -14,12 +11,12 @@ let initialized = false
  * 运行时恒为 undefined ⇒ 实际就是 "/vditor"。用项目统一的类型收口写法，
  * 保留兜底语义（将来若再有注入点仍能生效）。
  */
-function vditorCdnBase() {
+export function vditorCdnBase(): string {
     const p = (typeof window !== 'undefined' && window.publicPath) || '/'
     return `${String(p).replace(/\/$/, '')}/vditor`
 }
 
-function loadScript(src) {
+function loadScript(src: string): Promise<void> {
     return new Promise((resolve, reject) => {
         if (window.mermaid) {
             resolve()
@@ -41,12 +38,14 @@ function loadScript(src) {
 }
 
 /** 确保 window.mermaid 就绪（幂等，并发调用共享同一个 initPromise）。 */
-export function ensureMermaidReady() {
-    if (initialized && window.mermaid) {
+export function ensureMermaidReady(cdn?: string): Promise<void> {
+    const base = (cdn && cdn.replace(/\/$/, '')) || vditorCdnBase()
+    if (initialized && window.mermaid && loadedBase === base) {
         return Promise.resolve()
     }
-    if (!initPromise) {
-        initPromise = loadScript(`${vditorCdnBase()}/dist/js/mermaid/mermaid.min.js?v=11.16.1`).then(() => {
+    if (!initPromise || loadedBase !== base) {
+        loadedBase = base
+        initPromise = loadScript(`${base}/dist/js/mermaid/mermaid.min.js?v=11.16.1`).then(() => {
             if (!window.mermaid) {
                 throw new Error('mermaid unavailable')
             }
@@ -73,8 +72,8 @@ export function ensureMermaidReady() {
 let renderSeq = 0
 
 /** 渲染 mermaid 源码为 SVG 字符串。 */
-export async function renderMermaidSvg(source, lang) {
-    await ensureMermaidReady()
+export async function renderMermaidSvg(source?: string | null, lang?: string | null, cdn?: string): Promise<string> {
+    await ensureMermaidReady(cdn)
     const mermaid = window.mermaid
     if (!mermaid) {
         throw new Error('mermaid unavailable')
@@ -86,12 +85,16 @@ export async function renderMermaidSvg(source, lang) {
 }
 
 /** Vditor customRenders：渲染 sequenceDiagram 等围栏。 */
-export async function renderVditorMermaidPanel(previewPanel, lang) {
+export async function renderVditorMermaidPanel(
+    previewPanel?: Element | null,
+    lang?: string | null,
+    cdn?: string,
+): Promise<void> {
     const codeEl = previewPanel?.firstElementChild ?? null
     if (!codeEl) return
     const source = codeEl.textContent || ''
     try {
-        const svg = await renderMermaidSvg(source, lang)
+        const svg = await renderMermaidSvg(source, lang, cdn)
         codeEl.innerHTML = svg
         codeEl.classList.add('language-mermaid')
     } catch (e) {

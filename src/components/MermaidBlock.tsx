@@ -2,14 +2,23 @@ import {useEffect, useRef, useState} from 'react'
 import styles from './index.module.css'
 import {renderMermaidSvg} from './mermaidRuntime'
 
+export interface MermaidBlockProps {
+    /** mermaid 源码 */
+    code?: string | null
+    /** 围栏语言（mermaid / sequenceDiagram / sequence） */
+    lang?: string | null
+    /** mermaid 运行时静态资源基址 */
+    cdn?: string
+}
+
 /**
  * Mermaid 代码块渲染器。
  *
  * 渲染失败时不吞错误 —— 显示错误面板 + 原始源码，让作者能直接看到问题。
  */
-export function MermaidBlock({code, lang}) {
-    const hostRef = useRef(null)
-    const [error, setError] = useState(null)
+export function MermaidBlock({code, lang, cdn}: MermaidBlockProps) {
+    const hostRef = useRef<HTMLDivElement>(null)
+    const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
         let cancelled = false
@@ -20,7 +29,7 @@ export function MermaidBlock({code, lang}) {
             return
         }
         setError(null)
-        void renderMermaidSvg(code, lang)
+        void renderMermaidSvg(code, lang, cdn)
             .then((svg) => {
                 if (cancelled || !hostRef.current) return
                 hostRef.current.innerHTML = svg
@@ -33,7 +42,7 @@ export function MermaidBlock({code, lang}) {
         return () => {
             cancelled = true
         }
-    }, [code, lang])
+    }, [code, lang, cdn])
 
     if (error) {
         return (

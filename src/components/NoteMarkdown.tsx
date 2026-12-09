@@ -1,22 +1,23 @@
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, {type Components, type Options} from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 import remarkGfm from 'remark-gfm'
 import {MermaidBlock} from './MermaidBlock'
 import {isMermaidCodeBlock} from './mermaidUtils'
 
 /** 从 react-markdown 的 children 里递归抽出纯文本（代码块内容）。 */
-function extractCodeText(children) {
+function extractCodeText(children: unknown): string {
     if (typeof children === 'string') return children.replace(/\n$/, '')
     if (Array.isArray(children)) {
         return children.map((c) => extractCodeText(c)).join('')
     }
     if (children && typeof children === 'object' && 'props' in children) {
-        return extractCodeText(children.props?.children ?? '')
+        const props = (children as {props?: {children?: unknown}}).props
+        return extractCodeText(props?.children ?? '')
     }
     return String(children ?? '').replace(/\n$/, '')
 }
 
-export const noteMarkdownComponents = {
+export const noteMarkdownComponents: Components = {
     pre({children}) {
         return <pre>{children}</pre>
     },
@@ -37,33 +38,32 @@ export const noteMarkdownComponents = {
 }
 
 /**
- * rehype-highlight 的过滤器：mermaid 围栏**不能**被代码高亮器处理
- * （高亮器会把源码拆成 token，Mermaid 解析器就认不出了）。
+ * rehype-highlight 的白名单：`plainText` 里的语言**不做高亮**。
+ *
+ * mermaid 围栏必须排除 —— 高亮器会把源码拆成 token，Mermaid 解析器就认不出了。
  */
-const rehypePlugins = [
+const rehypePlugins: NonNullable<Options['rehypePlugins']> = [
     [
         rehypeHighlight,
         {
-            filter: (node) => {
-                const cls = node.properties?.className
-                if (Array.isArray(cls)) {
-                    return !cls.some((c) => c === 'language-mermaid' || /^language-sequence/i.test(c))
-                }
-                if (typeof cls === 'string') {
-                    return !/\blanguage-(mermaid|sequencediagram|sequence)\b/i.test(cls)
-                }
-                return true
-            },
+            plainText: ['mermaid', 'sequenceDiagram', 'sequencediagram', 'sequence'],
         },
     ],
 ]
+
+export interface NoteMarkdownProps {
+    /** markdown 正文 */
+    children?: string
+    /** 宿主附加类名 */
+    className?: string
+}
 
 /**
  * Markdown 只读渲染器：GFM + 代码高亮 + Mermaid。
  *
  * 全仓 Markdown 渲染的**单一真源**（@yuku123/z-frontend-markdown）。
  */
-export function NoteMarkdown({children, className}) {
+export function NoteMarkdown({children, className}: NoteMarkdownProps) {
     return (
         <div className={className}>
             <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={rehypePlugins} components={noteMarkdownComponents}>

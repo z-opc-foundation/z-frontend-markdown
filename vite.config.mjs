@@ -20,12 +20,19 @@ export default defineConfig({
             '@': path.resolve(__dirname, 'src'),
         },
     },
+    test: {
+        environment: 'jsdom',
+        globals: true,
+        setupFiles: ['./src/test/setup.ts'],
+        include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    },
     build: {
         lib: {
             entry: {
-                index: path.resolve(__dirname, 'src/index.js'),
+                index: path.resolve(__dirname, 'src/index.ts'),
             },
             formats: ['es'],
+            fileName: (_format, entryName) => `${entryName}.js`,
         },
         outDir: 'dist',
         emptyOutDir: false,
