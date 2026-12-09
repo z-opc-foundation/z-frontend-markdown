@@ -1,6 +1,6 @@
 {
   "name": "@yuku123/z-frontend-markdown",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "全仓 Markdown 渲染/编辑的单一真源 —— MarkdownLiveEditor(vditor) + NoteMarkdown(GFM+高亮+Mermaid)。2026-11-02 从 z-team 抽出，z-team / z-task 共用",
   "type": "module",
   "main": "./dist/index.js",
