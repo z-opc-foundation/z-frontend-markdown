@@ -93,6 +93,12 @@
     border-radius: var(--zmd-radius, 6px);
 }
 
+/* 占位空行保留可视高度，避免连续回车被吃掉 */
+.live :global(.vditor-ir__node[data-type="paragraph"]:empty),
+.live :global(.vditor-reset p:empty) {
+    min-height: 1.7em;
+}
+
 .live :global(.vditor-reset code:not(.hljs)) {
     padding: var(--zmd-inline-code-padding, 0);
     border-radius: var(--zmd-radius, 6px);
