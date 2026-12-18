@@ -49,8 +49,8 @@
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1",
     "vditor": "^3.9.7",
-    "vite": "^6.2.6",
-    "vitest": "^3.2.7"
+    "vite": "^6.4.0",
+    "vitest": "^5.1.2"
   },
   "repository": {
     "type": "git",
