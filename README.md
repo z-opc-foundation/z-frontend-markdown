@@ -104,3 +104,10 @@ peerDependencies（由宿主提供，避免双实例）：
 Mermaid **不走 npm 依赖**，而是从宿主的 `/vditor/dist/js/mermaid/mermaid.min.js` 动态加载
 （与 vditor 自带的资源目录一致），避免引入一个大依赖与 unpkg 外网请求。
 宿主需保证 `/vditor` 静态目录可访问。
+
+## 文档目录
+
+本项目文档统一收口在 `_doc/` 下（lead 002 规范八类固定编号表，桶按需存在）:
+
+- [`_doc/001_arch/`](_doc/001_arch/) — 架构、接口、DB schema、协议、路线图
+  - [`00-overview.md`](_doc/001_arch/00-overview.md) — 总体设计（架构切分、依赖方向与已知边界）
